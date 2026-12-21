@@ -5,14 +5,16 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from config.settings import FACT_CHECK_MODEL, PRIMARY_MODEL
 from src.agents.tools import search_web
 from src.graph.state import ResearchState
+from langgraph.runtime import Runtime
 
 primary_llm=ChatOpenAI(model=PRIMARY_MODEL,  temperature=0.2)
 fact_check_llm=ChatOpenAI(model=FACT_CHECK_MODEL, temperature=0.0)
 
-def researcher_node(state:ResearchState)->Dict[str,Any]:
+def researcher_node(state:ResearchState, runtime:Runtime)->Dict[str,Any]:
     """
     peforming websearch based on the query stored in state
     """
+    runtime.stream_writer({"status":f"searching sources for:{state["query"]}"})
     query=state['query']
     print(f"searching for {query}")
     current_retry=state.get("retry_count",0)
@@ -25,10 +27,11 @@ def researcher_node(state:ResearchState)->Dict[str,Any]:
 
     }
 
-def summarizer_node(state:ResearchState)->Dict[str,Any]:
+def summarizer_node(state:ResearchState, runtime:Runtime)->Dict[str,Any]:
     """
         summarize the search result in the coherent summary
     """
+    runtime.stream_writer({"status":f"drafting summary"})
     print("\n [summarizing agent working]:summarizing research result")
     query=state["query"]
     result=state["search_result"]
@@ -74,10 +77,11 @@ def summarizer_node(state:ResearchState)->Dict[str,Any]:
     }
 
 
-def factcheck_node(state:ResearchState)->Dict[str,Any]:
+def factcheck_node(state:ResearchState, runtime:Runtime)->Dict[str,Any]:
     """
         evaluate the generated summary against the search result to assign a confidence score
     """
+    runtime.stream_writer({"status":f"checking facts and groundings"})
     print("\n [factcheck agent working]:evaluating the generated summary")
     summary=state["summary"]
     result=state["search_result"]
