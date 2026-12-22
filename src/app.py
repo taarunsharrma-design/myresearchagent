@@ -4,7 +4,7 @@ import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from src.graph.workflow import app
 from src.streaming import stream_research
-API_URL="https://6ft9pqf6hk.execute-api.us-east-1.amazonaws.com"
+API_URL=st.secrets("API_URL")
 st.set_page_config(
     page_title="research agent",
     layout="centered"
