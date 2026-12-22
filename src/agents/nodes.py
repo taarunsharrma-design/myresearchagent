@@ -6,10 +6,16 @@ from config.settings import FACT_CHECK_MODEL, PRIMARY_MODEL
 from src.agents.tools import search_web
 from src.graph.state import ResearchState
 from langgraph.runtime import Runtime
+from functools import lru_cache
+from config.settings import PRIMARY_MODEL, FACT_CHECK_MODEL
 
-primary_llm=ChatOpenAI(model=PRIMARY_MODEL,  temperature=0.2)
-fact_check_llm=ChatOpenAI(model=FACT_CHECK_MODEL, temperature=0.0)
+@lru_cache(maxsize=1)
+def get_primary_llm() -> ChatOpenAI:
+    return ChatOpenAI(model=PRIMARY_MODEL, temperature=0.2)
 
+@lru_cache(maxsize=1)
+def get_fact_check_llm() -> ChatOpenAI:
+    return ChatOpenAI(model=FACT_CHECK_MODEL, temperature=0.0)
 def researcher_node(state:ResearchState, runtime:Runtime)->Dict[str,Any]:
     """
     peforming websearch based on the query stored in state
