@@ -7,7 +7,7 @@ st.set_page_config(
     layout="centered",
 )
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+# sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 
 from src.streaming import stream_research  # noqa: E402
