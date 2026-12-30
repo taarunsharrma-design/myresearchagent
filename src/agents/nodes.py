@@ -123,7 +123,7 @@ def factcheck_node(state:ResearchState, runtime:Runtime)->Dict[str,Any]:
     """
 
     messages=[SystemMessage(content="you are an objective strict fact checker"),HumanMessage(content=prompt)]
-    response=fact_check_llm.invoke(messages)
+    response=get_fact_check_llm().invoke(messages)
     content=response.content
     print(content)
     score_match=re.search(r"(?:\[)?SCORE:\s*([0-9]*\.?[0-9]+)(?:\])?",content,re.IGNORECASE)
