@@ -7,11 +7,6 @@ st.set_page_config(
     layout="centered",
 )
 
-# sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-
-
-from src.streaming import stream_research  # noqa: E402
-
 api_url = ""
 try:
     api_url = str(st.secrets.get("API_URL", "")).strip()
@@ -30,34 +25,32 @@ if st.button("run research", type="primary"):
     if not clean_query:
         st.warning("Please enter a valid research topic.")
     elif not api_url:
-        st.error("api url not configured, added in secrets")
+        st.error("API_URL is not configured. Add it to Streamlit Secrets or environment variables.")
     else:
         final_holder = {}
         error_holder = {}
         summary_area = st.empty()
-        buffer = {"text": ""}
 
-        with st.status("running research pipeline", expanded=True) as status_box:
-            def handle_status(msg: str) -> None:
-                status_box.write(msg)
-                if "drafting summary" in msg.lower():
-                    buffer["text"] = ""
-                    summary_area.empty()
-
-            def handle_error(err: str) -> None:
-                error_holder["message"] = err
-                status_box.write(f"error: {err}")
-
+        with st.status("running research pipeline on AWS Lambda", expanded=True) as status_box:
             try:
-                for token in stream_research(
-                    query=clean_query,
-                    summary_node_name="summarizer",  # verify against workflow.py
-                    on_status=handle_status,
-                    on_error=handle_error,
-                    on_final_state=lambda state: final_holder.update(state),
-                ):
-                    buffer["text"] += token
-                    summary_area.markdown(buffer["text"])
+                status_box.write("sending request to backend...")
+                response = requests.post(
+                    api_url,
+                    json={"query": clean_query},
+                    timeout=120,
+                )
+                response.raise_for_status()
+                data = response.json()
+
+                # Handle API Gateway responses that wrap the JSON payload inside "body"
+                if isinstance(data, dict) and isinstance(data.get("body"), str):
+                    import json
+                    data = json.loads(data["body"])
+
+                final_holder.update(data)
+            except requests.exceptions.RequestException as exc:
+                error_holder["message"] = f"Request failed: {exc}"
+                status_box.write(f"error: {error_holder['message']}")
             except Exception as exc:
                 error_holder["message"] = str(exc)
                 status_box.write(f"error: {exc}")
@@ -69,6 +62,8 @@ if st.button("run research", type="primary"):
 
         if final_holder.get("summary"):
             summary_area.markdown(final_holder["summary"])
+        elif final_holder and not error_holder:
+            summary_area.write(final_holder)
 
         if error_holder:
             st.error(error_holder["message"])
