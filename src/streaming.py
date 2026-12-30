@@ -18,7 +18,7 @@ on_final_state=[]
 
 def stream_research(
         query:str,
-        on_error=None
+        on_error=None,
         summary_node_name:str="summarizer",
         on_status:Optional[Callable[[str],None]]=None,
         on_final_state:Optional[Callable[[dict],None]]=None,) ->Generator[str,None,None]:
