@@ -76,7 +76,7 @@ def summarizer_node(state:ResearchState, runtime:Runtime)->Dict[str,Any]:
     """
 
     messages=[SystemMessage(content="you are an expert research assistant and technical writer"),HumanMessage(content=prompt)]
-    response=primary_llm.invoke(messages)
+    response=get_primary_llm().invoke(messages)
     return {
         "summary":response.content,
         "status":"summary complete"
