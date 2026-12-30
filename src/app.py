@@ -1,5 +1,5 @@
 import os
-import sys
+import requests
 import streamlit as st
 
 st.set_page_config(
@@ -8,6 +8,7 @@ st.set_page_config(
 )
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
 
 from src.streaming import stream_research  # noqa: E402
 
@@ -28,6 +29,8 @@ if st.button("run research", type="primary"):
     clean_query = query.strip()
     if not clean_query:
         st.warning("Please enter a valid research topic.")
+    elif not api_url:
+        st.error("api url not configured, added in secrets")
     else:
         final_holder = {}
         error_holder = {}
